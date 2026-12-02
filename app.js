@@ -265,16 +265,23 @@ document.addEventListener("DOMContentLoaded", () => {
 // 要望を受けてダーク（既定）とライトを切り替え可能にし（2026-08-10実装）、
 // 続けて「Googleマップに近い、もっと詳細な地図」という要望を受けてCARTOの
 // 同一基盤上にある道路・ラベル多めの"Voyager"スタイルを追加した（2026-08-10実装）。
-// 3種ともCARTOの無料ベースマップ（APIキー・追加費用不要）で、URLパスが
-// 違うだけの同一ホスティング。選択状態のみlocalCacheEnabledと同じ考え方で
-// localStorageに保存する（実データではなくUI設定のため。詳細は
-// LOCAL_CACHE_PREF_KEYのコメント参照）
+// 3種ともCARTOの無料ベースマップで、URLパスが違うだけの同一ホスティング。
+// 選択状態のみlocalCacheEnabledと同じ考え方でlocalStorageに保存する
+// （実データではなくUI設定のため。詳細はLOCAL_CACHE_PREF_KEYのコメント参照）
+//
+// CARTOが2026年にベースマップのAPIキーを必須化（無料・月500万リクエストまで、
+// carto.com/basemaps/apikeyで取得）したため、キー無しだと「API KEY REQUIRED」の
+// 透かし入りタイルしか返らなくなった（2026-12-02判明・対応）。このキーは
+// サーバー側の秘密ではなくタイル利用量カウント用の識別子で、本アプリ自体が
+// 完全クライアントサイド（バックエンドなし）である以上、他の選択肢同様
+// クライアント側のコードに直書きする形になる。
+const CARTO_BASEMAPS_API_KEY = "cb1_5jk8_1_df1830863f6a65d44d551505";
 const MAP_TILE_THEME_PREF_KEY = "mapTileTheme";
 const MAP_TILE_THEMES = ["dark", "light", "voyager"];
 const MAP_TILE_URLS = {
-  dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-  light: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-  voyager: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+  dark: `https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png?key=${CARTO_BASEMAPS_API_KEY}`,
+  light: `https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}{r}.png?key=${CARTO_BASEMAPS_API_KEY}`,
+  voyager: `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${CARTO_BASEMAPS_API_KEY}`
 };
 const MAP_TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
 let mapTileTheme = "dark"; // "dark" | "light" | "voyager"
